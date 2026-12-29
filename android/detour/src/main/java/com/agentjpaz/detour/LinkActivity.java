@@ -2,6 +2,7 @@ package com.agentjpaz.detour;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -16,7 +17,10 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Takes an Apple Maps link, opened or shared, and opens the same thing in Google Maps. Shows nothing. */
+/**
+ * Takes an Apple Maps link, opened or shared, and opens the same thing in Google Maps. A Google Maps link
+ * shared to it goes out again as an Apple Maps one. Shows nothing of its own.
+ */
 public final class LinkActivity extends Activity {
     static final String MAPS = "com.google.android.apps.maps";
     /** A short link may point at another one. */
@@ -41,28 +45,58 @@ public final class LinkActivity extends Activity {
         go(this, link, this::finish);
     }
 
-    /** Opens the link in Google Maps, or says why not. Calls done on the main thread when it has. */
+    /**
+     * Opens an Apple Maps link in Google Maps, or offers a Google Maps link as an Apple Maps one to send on.
+     * Says so if it can't. Calls done on the main thread when it has.
+     */
     static void go(Activity activity, String link, Runnable done) {
-        Converter.Result result = Converter.convert(link);
-        if (result.kind != Converter.Kind.SHORT) {
-            finish(activity, link, result);
+        translate(activity, link, (from, result) -> {
+            if (result.kind != Converter.Kind.OPEN) {
+                unreadable(activity, link);
+            } else if (ToApple.isGoogle(from)) {
+                share(activity, result.share);
+            } else {
+                openInMaps(activity, result.url);
+            }
             done.run();
+        });
+    }
+
+    /** Told on the main thread: the full link that was read, and what it became. */
+    interface Translated {
+        void is(String from, Converter.Result result);
+    }
+
+    /** Either way round. A short link is followed first, off the main thread. */
+    static void translate(Activity activity, String link, Translated then) {
+        if (either(link).kind != Converter.Kind.SHORT) {
+            then.is(link, either(link));
             return;
         }
         Toast.makeText(activity, R.string.following, Toast.LENGTH_SHORT).show();
         new Thread(() -> {
-            Converter.Result found = Converter.convert(follow(link));
-            activity.runOnUiThread(() -> {
-                finish(activity, link, found);
-                done.run();
-            });
+            String full = follow(link);
+            activity.runOnUiThread(() -> then.is(full == null ? link : full,
+                    full == null ? new Converter.Result(Converter.Kind.UNKNOWN, null) : either(full)));
         }, "short-link").start();
     }
 
-    private static void finish(Activity activity, String link, Converter.Result result) {
-        if (result.kind == Converter.Kind.OPEN) {
-            openInMaps(activity, result.url);
-        } else if (openInBrowser(activity, link)) {
+    /** Apple's link as Google's, or Google's as Apple's. */
+    static Converter.Result either(String link) {
+        return ToApple.isGoogle(link) ? ToApple.convert(link) : Converter.convert(link);
+    }
+
+    /** Android's share sheet, without Detour in it. */
+    static void share(Activity activity, String link) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link);
+        Intent chooser = Intent.createChooser(send, null)
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS,
+                        new ComponentName[] {new ComponentName(activity, LinkActivity.class)});
+        activity.startActivity(chooser);
+    }
+
+    private static void unreadable(Activity activity, String link) {
+        if (Converter.isApple(link) && openInBrowser(activity, link)) {
             Toast.makeText(activity, R.string.unreadable_browser, Toast.LENGTH_LONG).show();
         } else {
             Toast.makeText(activity, R.string.unreadable, Toast.LENGTH_LONG).show();
@@ -71,7 +105,8 @@ public final class LinkActivity extends Activity {
 
     /**
      * Where a short link goes. Apple: "the full Apple Maps URL is accessible from the HTTP 301 redirect
-     * response that the maps.apple server returns". Null if it can't be found out.
+     * response that the maps.apple server returns". Google's short links answer the same way. Null if it
+     * can't be found out.
      */
     static String follow(String link) {
         String next = link;
@@ -89,7 +124,10 @@ public final class LinkActivity extends Activity {
                     return null;
                 }
                 next = new URL(new URL(next), location).toString();
-                if (Converter.convert(next).kind != Converter.Kind.SHORT) {
+                if (!Converter.isApple(next) && !ToApple.isGoogle(next)) {
+                    return null; // sent somewhere else, such as a sign-in or consent page
+                }
+                if (either(next).kind != Converter.Kind.SHORT) {
                     return next;
                 }
             } catch (IOException | RuntimeException e) {
@@ -103,7 +141,7 @@ public final class LinkActivity extends Activity {
         return null;
     }
 
-    private static void openInMaps(Context context, String url) {
+    static void openInMaps(Context context, String url) {
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             context.startActivity(new Intent(view).setPackage(MAPS));

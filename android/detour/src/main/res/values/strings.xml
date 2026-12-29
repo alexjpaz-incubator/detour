@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Apple Maps links take a detour to Google Maps.</string>
+    <string name="tagline">Apple Maps links take a detour to Google Maps, and back.</string>
 
     <string name="status_on">Detour is on</string>
     <string name="status_on_text">Tap an Apple Maps link anywhere and it opens in Google Maps.</string>
@@ -16,11 +16,20 @@
     <string name="no_maps_title">Google Maps isn\'t on this phone</string>
     <string name="no_maps_text">Until it is, links open on Google Maps in your browser.</string>
 
-    <string name="try_title">Try it</string>
-    <string name="try_hint">Paste an Apple Maps link</string>
-    <string name="try_go">Open in Google Maps</string>
+    <string name="try_title">Translate a link</string>
+    <string name="try_hint">Paste an Apple Maps or Google Maps link</string>
+    <string name="try_go">Translate</string>
     <string name="try_sample">Try a sample link</string>
+    <string name="result_apple">As an Apple Maps link</string>
+    <string name="result_google">As a Google Maps link</string>
+    <string name="result_share">Share it</string>
+    <string name="result_copy">Copy it</string>
+    <string name="result_open">Open in Google Maps</string>
+    <string name="copied">Copied.</string>
     <string name="sample" translatable="false">https://maps.apple.com/place?map=explore&amp;address=1000+Fifth+Ave%2C+New+York%2C+NY+10028%2C+United+States&amp;coordinate=40.779092%2C-73.962932&amp;name=The+Metropolitan+Museum+of+Art</string>
+
+    <string name="send_title">Send a place to an iPhone</string>
+    <string name="send_text">In Google Maps, tap Share and pick Detour. It turns the place into an Apple Maps link and asks who to send it to.</string>
 
     <string name="share_title">When a link opens in a browser anyway</string>
     <string name="share_text">Some apps open links in their own browser. There, use Share and pick Detour.</string>
@@ -33,8 +42,8 @@
     <string name="update_off">This build doesn\'t update itself.</string>
     <string name="update_failed">Couldn\'t look for an update. Try again later.</string>
 
-    <string name="no_link">There is no Apple Maps link in that.</string>
-    <string name="not_apple">That isn\'t an Apple Maps link.</string>
+    <string name="no_link">There is no maps link in that.</string>
+    <string name="not_apple">That isn\'t an Apple Maps or Google Maps link.</string>
     <string name="following">Following the short link…</string>
     <string name="unreadable_browser">Detour couldn\'t read this link, so your browser has it.</string>
     <string name="unreadable">Detour couldn\'t read this link.</string>

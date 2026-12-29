@@ -2,6 +2,8 @@ package com.agentjpaz.detour;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.verify.domain.DomainVerificationManager;
@@ -21,7 +23,7 @@ import com.agentjpaz.updater.UpdateNow;
 
 import java.util.Map;
 
-/** The one screen: whether Detour is on, how to turn it on, and a place to try a link. */
+/** The one screen: whether Detour is on, how to turn it on, and a place to translate a link either way. */
 public final class MainActivity extends Activity {
     /** None of Apple's links open here yet, some do, or all do. */
     static final int OFF = 0;
@@ -43,17 +45,17 @@ public final class MainActivity extends Activity {
         });
 
         EditText link = findViewById(R.id.link);
-        findViewById(R.id.go).setOnClickListener(view -> open(link.getText().toString()));
+        findViewById(R.id.go).setOnClickListener(view -> translate(link.getText().toString()));
         link.setOnEditorActionListener((view, action, event) -> {
             if (action != EditorInfo.IME_ACTION_GO) {
                 return false;
             }
-            open(link.getText().toString());
+            translate(link.getText().toString());
             return true;
         });
         findViewById(R.id.sample).setOnClickListener(view -> {
             link.setText(R.string.sample);
-            open(getString(R.string.sample));
+            translate(getString(R.string.sample));
         });
         findViewById(R.id.settings).setOnClickListener(view -> settings());
         this.<TextView>findViewById(R.id.version).setText(getString(R.string.version, BuildConfig.VERSION_NAME));
@@ -134,13 +136,39 @@ public final class MainActivity extends Activity {
         startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
     }
 
-    private void open(String text) {
-        String link = text.trim();
-        if (!Converter.isApple(link)) {
+    /** Shows the link as the other kind, with ways to send it on. */
+    private void translate(String text) {
+        String found = Converter.find(text);
+        String link = found != null ? found : text.trim();
+        if (!Converter.isApple(link) && !ToApple.isGoogle(link)) {
             Toast.makeText(this, R.string.not_apple, Toast.LENGTH_LONG).show();
             return;
         }
-        LinkActivity.go(this, link, () -> { });
+        LinkActivity.translate(this, link, (from, result) -> {
+            View shown = findViewById(R.id.result);
+            if (result.kind != Converter.Kind.OPEN) {
+                shown.setVisibility(View.GONE);
+                Toast.makeText(this, R.string.unreadable, Toast.LENGTH_LONG).show();
+                return;
+            }
+            boolean toApple = ToApple.isGoogle(from);
+            this.<TextView>findViewById(R.id.result_title)
+                    .setText(toApple ? R.string.result_apple : R.string.result_google);
+            this.<TextView>findViewById(R.id.result_link).setText(result.share);
+            findViewById(R.id.result_share).setOnClickListener(view -> LinkActivity.share(this, result.share));
+            findViewById(R.id.result_copy).setOnClickListener(view -> {
+                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("link", result.share));
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show(); // newer Androids say so themselves
+                }
+            });
+            // An Apple Maps link opened on this phone would only come back here.
+            View open = findViewById(R.id.result_open);
+            open.setVisibility(toApple ? View.GONE : View.VISIBLE);
+            open.setOnClickListener(view -> LinkActivity.openInMaps(this, result.url));
+            shown.setVisibility(View.VISIBLE);
+            shown.post(() -> findViewById(R.id.scroll).scrollTo(0, ((View) shown.getParent()).getBottom()));
+        });
     }
 
     /** Looks for a newer version now. The updater does so by itself only while the app is closed. */
