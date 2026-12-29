@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Apple Maps links take a detour to Google Maps.</string>
+
+    <string name="status_on">Detour is on</string>
+    <string name="status_on_text">Tap an Apple Maps link anywhere and it opens in Google Maps.</string>
+    <string name="status_off">One step left</string>
+    <string name="status_off_text">Android wants you to say that Detour may open Apple Maps links.\n\n1. Tap the button below.\n2. Turn on “Open supported links”, if it is off.\n3. Tap “Add link”, tick maps.apple.com and maps.apple, then tap Add.</string>
+    <string name="status_some">Almost there</string>
+    <string name="status_some_text">One kind of Apple Maps link is still off. Tap the button, then “Add link”, and tick what is listed.</string>
+    <string name="status_old">Choose Detour once</string>
+    <string name="status_old_text">The first time you tap an Apple Maps link, Android asks what to open it with. Choose Detour, then Always.</string>
+    <string name="open_settings">Open the setting</string>
+    <string name="check_settings">Change the setting</string>
+
+    <string name="no_maps_title">Google Maps isn\'t on this phone</string>
+    <string name="no_maps_text">Until it is, links open on Google Maps in your browser.</string>
+
+    <string name="try_title">Try it</string>
+    <string name="try_hint">Paste an Apple Maps link</string>
+    <string name="try_go">Open in Google Maps</string>
+    <string name="try_sample">Try a sample link</string>
+    <string name="sample" translatable="false">https://maps.apple.com/place?map=explore&amp;address=1000+Fifth+Ave%2C+New+York%2C+NY+10028%2C+United+States&amp;coordinate=40.779092%2C-73.962932&amp;name=The+Metropolitan+Museum+of+Art</string>
+
+    <string name="share_title">When a link opens in a browser anyway</string>
+    <string name="share_text">Some apps open links in their own browser. There, use Share and pick Detour.</string>
+
+    <string name="version">Version %1$s</string>
+    <string name="update">Look for an update now</string>
+    <string name="update_looking">Looking…</string>
+    <string name="update_newest">You have the newest version.</string>
+    <string name="update_installing">Installing the new version…</string>
+    <string name="update_off">This build doesn\'t update itself.</string>
+    <string name="update_failed">Couldn\'t look for an update. Try again later.</string>
+
+    <string name="no_link">There is no Apple Maps link in that.</string>
+    <string name="not_apple">That isn\'t an Apple Maps link.</string>
+    <string name="following">Following the short link…</string>
+    <string name="unreadable_browser">Detour couldn\'t read this link, so your browser has it.</string>
+    <string name="unreadable">Detour couldn\'t read this link.</string>
+    <string name="no_maps">Nothing on this phone opens maps.</string>
+</resources>
