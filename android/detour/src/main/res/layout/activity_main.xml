@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/app_name"
+            android:textColor="@color/text"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Body"
+            android:text="@string/tagline"
+            android:textSize="16sp" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                android:id="@+id/status_title"
+                style="@style/CardTitle" />
+
+            <TextView
+                android:id="@+id/status_text"
+                style="@style/Body" />
+
+            <Button
+                android:id="@+id/settings"
+                style="@style/MainButton"
+                android:text="@string/open_settings" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/no_maps"
+            style="@style/Card"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/no_maps_title" />
+
+            <TextView
+                style="@style/Body"
+                android:text="@string/no_maps_text" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/try_title" />
+
+            <EditText
+                android:id="@+id/link"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/field"
+                android:hint="@string/try_hint"
+                android:imeOptions="actionGo"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:minHeight="48dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp"
+                android:textColor="@color/text"
+                android:textColorHint="@color/muted"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/go"
+                style="@style/MainButton"
+                android:text="@string/try_go" />
+
+            <Button
+                android:id="@+id/sample"
+                style="@style/QuietButton"
+                android:text="@string/try_sample" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/share_title" />
+
+            <TextView
+                style="@style/Body"
+                android:text="@string/share_text" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/version"
+            style="@style/Body"
+            android:layout_marginTop="24dp"
+            android:gravity="center" />
+
+        <Button
+            android:id="@+id/update"
+            style="@style/QuietButton"
+            android:text="@string/update" />
+    </LinearLayout>
+</ScrollView>

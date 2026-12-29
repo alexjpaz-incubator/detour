@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The release workflow sets these. Without them the release build is unsigned.
+def keystore = System.getenv('DETOUR_KEYSTORE')
+
+android {
+    namespace = 'com.agentjpaz.detour'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'com.agentjpaz.detour'
+        minSdk = 29
+        targetSdk = 36
+        versionCode = (System.getenv('DETOUR_VERSION') ?: '1').toInteger()
+        versionName = "1.$versionCode"
+        resValue 'string', 'app_name', 'Detour'
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile = file(keystore)
+                storePassword = System.getenv('DETOUR_KEYSTORE_PASSWORD')
+                keyAlias = 'detour'
+                keyPassword = System.getenv('DETOUR_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        // Installs next to the real one, so a build can be tried before it is merged.
+        debug {
+            applicationIdSuffix = '.preview'
+            resValue 'string', 'app_name', 'Detour preview'
+        }
+        release {
+            if (keystore) {
+                signingConfig = signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation project(':updater') // keeps the app up to date by itself
+
+    testImplementation 'junit:junit:4.13.2'
+}

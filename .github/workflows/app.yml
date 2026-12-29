@@ -1,0 +1,73 @@
+# Tests pull requests, and builds, signs and releases main. The shared pieces are in
+# https://github.com/alexjpaz-incubator/.github. This app has no web app, so it doesn't call the shared app.yml.
+name: app
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/checkout@v6
+        with: { repository: alexjpaz-incubator/.github, path: .shared }
+      - name: Check that the app updates itself
+        run: .shared/bin/check_android.py
+      - run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+        working-directory: android
+
+  build:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: build-${{ github.repository }}
+      cancel-in-progress: false
+    outputs:
+      built: ${{ steps.secrets.outputs.found }}
+    steps:
+      - name: Look for the Cloudflare secrets (the signing key is kept there)
+        id: secrets
+        env:
+          FOUND: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+          if [ "$FOUND" != true ]; then
+            echo "::warning::Not built: this repo can't see the organization's Cloudflare secrets. On GitHub Free, only public repos can."
+          fi
+      - uses: actions/checkout@v6
+        if: steps.secrets.outputs.found == 'true'
+        with: { fetch-depth: 0 } # the version counts commits
+      - uses: actions/checkout@v6
+        if: steps.secrets.outputs.found == 'true'
+        with: { repository: alexjpaz-incubator/.github, path: .shared }
+      - uses: actions/setup-java@v5
+        if: steps.secrets.outputs.found == 'true'
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Build and sign
+        if: steps.secrets.outputs.found == 'true'
+        run: mkdir -p public && .shared/bin/android_release.py
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/upload-artifact@v7
+        if: steps.secrets.outputs.found == 'true'
+        with: { name: android, path: public/android, if-no-files-found: error } # for android-publish.yml
+
+  # The phones that have the app update from here.
+  publish:
+    needs: build
+    if: needs.build.outputs.built == 'true'
+    permissions: { contents: write }
+    uses: alexjpaz-incubator/.github/.github/workflows/android-publish.yml@main
