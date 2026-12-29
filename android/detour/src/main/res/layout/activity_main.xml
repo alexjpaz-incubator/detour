@@ -88,6 +88,52 @@
                 android:id="@+id/sample"
                 style="@style/QuietButton"
                 android:text="@string/try_sample" />
+
+            <LinearLayout
+                android:id="@+id/result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/result_title"
+                    style="@style/CardTitle"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/result_link"
+                    style="@style/Body"
+                    android:textColor="@color/text"
+                    android:textIsSelectable="true" />
+
+                <Button
+                    android:id="@+id/result_share"
+                    style="@style/MainButton"
+                    android:text="@string/result_share" />
+
+                <Button
+                    android:id="@+id/result_copy"
+                    style="@style/QuietButton"
+                    android:text="@string/result_copy" />
+
+                <Button
+                    android:id="@+id/result_open"
+                    style="@style/QuietButton"
+                    android:text="@string/result_open" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/send_title" />
+
+            <TextView
+                style="@style/Body"
+                android:text="@string/send_text" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card">

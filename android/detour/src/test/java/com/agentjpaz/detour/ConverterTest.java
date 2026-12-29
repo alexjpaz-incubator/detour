@@ -65,6 +65,13 @@ public class ConverterTest {
     }
 
     @Test
+    public void aSearchNearAPointCanBeSentAsAWebLink() {
+        Converter.Result result = Converter.convert("https://maps.apple.com/search?query=pizza&center=51.507984,-0.128015");
+        assertEquals("https://www.google.com/maps/search/pizza/@51.507984,-0.128015,15z", result.share);
+        assertEquals(SEARCH + "pizza", Converter.convert("https://maps.apple.com/search?query=pizza").share);
+    }
+
+    @Test
     public void aSearchStaysASearch() {
         assertEquals(SEARCH + "pizza", open("https://maps.apple.com/search?query=pizza"));
         assertEquals("geo:51.507984,-0.128015?q=pizza",
@@ -153,6 +160,7 @@ public class ConverterTest {
         assertEquals("https://maps.apple/p/AbC123",
                 Converter.find("The Met\nhttps://example.org/a https://maps.apple/p/AbC123"));
         assertEquals("https://maps.apple.com/place?place-id=I1", Converter.find("https://maps.apple.com/place?place-id=I1"));
+        assertEquals("https://maps.app.goo.gl/AbC123xyz", Converter.find("The Met\nhttps://maps.app.goo.gl/AbC123xyz"));
         assertNull(Converter.find("https://example.org/a"));
         assertNull(Converter.find(null));
         assertTrue(Converter.isApple("https://maps.apple.com/guides"));

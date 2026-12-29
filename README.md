@@ -1,6 +1,7 @@
 # Detour
 
-An Android app with one job: an Apple Maps link opens in Google Maps instead.
+An Android app that translates maps links: an Apple Maps link opens in Google Maps instead, and a place in
+Google Maps goes out as an Apple Maps link, for someone with an iPhone.
 
 Tap a link such as `https://maps.apple.com/place?address=…&name=…` in a message, and Detour reads what it points
 at and hands that to Google Maps. It shows nothing itself.
@@ -13,6 +14,12 @@ at and hands that to Google Maps. It shows nothing itself.
 - A link that names nothing Google Maps could use, such as one with only Apple's place ID, opens in your
   browser, and Detour says so.
 
+## Sending a place to an iPhone
+
+In Google Maps, tap **Share** and pick Detour. It follows Google's short link, turns the place, search or
+directions into an Apple Maps link, and opens Android's share sheet with it. The other person needs nothing but
+the link. Detour's own screen translates a pasted link either way, with **Share it** and **Copy it**.
+
 ## Turning it on
 
 Android only lets an app claim a website's links by itself if the app's maker owns the website. So, once:
@@ -24,7 +31,8 @@ Some apps open links in their own browser and never ask Android. There, use **Sh
 ## How it's made
 
 `android/detour`, for Android 10 and later, with no libraries. `Converter` turns one link into the other and
-knows nothing of Android, so plain tests cover it (`ConverterTest`, with Apple's own example links).
+`ToApple` the other way. Neither knows anything of Android, so plain tests cover them (`ConverterTest` and
+`ToAppleTest`, with Apple's and Google's own example links).
 `LinkActivity` receives the link and starts Google Maps. `MainActivity` is the one screen.
 
 Apple's links: <https://developer.apple.com/documentation/mapkit/unified-map-urls>. Google's:

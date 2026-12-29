@@ -33,11 +33,19 @@ public final class Converter {
 
     public static final class Result {
         public final Kind kind;
+        /** What to open. */
         public final String url;
+        /** The same as a web link, to send to someone: url, unless that is a geo: one. */
+        public final String share;
 
         Result(Kind kind, String url) {
+            this(kind, url, url);
+        }
+
+        Result(Kind kind, String url, String share) {
             this.kind = kind;
             this.url = url;
+            this.share = share;
         }
     }
 
@@ -45,11 +53,11 @@ public final class Converter {
     private static final String SEARCH = "https://www.google.com/maps/search/?api=1&query=";
     private static final Pattern COORDINATE =
             Pattern.compile("\\s*(-?\\d{1,3}(?:\\.\\d+)?)\\s*,\\s*(-?\\d{1,3}(?:\\.\\d+)?)\\s*");
-    private static final Pattern LINK = Pattern.compile("(?i)\\b(?:https?://|maps:)[^\\s<>\"]+");
+    private static final Pattern LINK = Pattern.compile("(?i)\\b(?:https?://|maps:|geo:)[^\\s<>\"]+");
 
     private Converter() {}
 
-    /** The first Apple Maps link in some text, such as a shared message, or null. */
+    /** The first Apple Maps or Google Maps link in some text, such as a shared message, or null. */
     public static String find(String text) {
         if (text == null) {
             return null;
@@ -57,7 +65,7 @@ public final class Converter {
         Matcher links = LINK.matcher(text);
         while (links.find()) {
             String link = links.group().replaceAll("[.,;:!?)\\]]+$", "");
-            if (convert(link).kind != Kind.UNKNOWN || isApple(link)) {
+            if (isApple(link) || ToApple.isGoogle(link)) {
                 return link;
             }
         }
@@ -124,7 +132,7 @@ public final class Converter {
             return open(SEARCH + encode(named ? name + ", " + address : address));
         }
         if (name != null && point != null) {
-            return open("geo:" + point + "?q=" + encodePath(name));
+            return near(name, point);
         }
         if (point != null) {
             return open(SEARCH + encode(point));
@@ -136,7 +144,7 @@ public final class Converter {
             String around = center != null ? center : near != null ? near : ll;
             String place = first(query, "near");
             if (around != null) {
-                return open("geo:" + around + "?q=" + encodePath(search));
+                return near(search, around);
             }
             return open(SEARCH + encode(place != null ? search + " near " + place : search));
         }
@@ -211,11 +219,17 @@ public final class Converter {
         return plain.equals("dropped pin") || plain.equals("marked location") || plain.equals("my location");
     }
 
+    /** A search for something around a point. Google's web links can't say that in a documented way, geo: can. */
+    private static Result near(String text, String point) {
+        return new Result(Kind.OPEN, "geo:" + point + "?q=" + encodePath(text),
+                "https://www.google.com/maps/search/" + encodePath(text) + "/@" + point + ",15z");
+    }
+
     private static Result open(String url) {
         return new Result(Kind.OPEN, url);
     }
 
-    private static String first(Map<String, List<String>> query, String... names) {
+    static String first(Map<String, List<String>> query, String... names) {
         for (String name : names) {
             for (String value : query.getOrDefault(name, List.of())) {
                 if (!value.isBlank()) {
@@ -226,7 +240,7 @@ public final class Converter {
         return null;
     }
 
-    private static String encode(String text) {
+    static String encode(String text) {
         try {
             return URLEncoder.encode(text, "UTF-8");
         } catch (UnsupportedEncodingException e) {
@@ -235,7 +249,7 @@ public final class Converter {
     }
 
     /** For geo:, where a plus sign would stay a plus sign. */
-    private static String encodePath(String text) {
+    static String encodePath(String text) {
         return encode(text).replace("+", "%20");
     }
 
